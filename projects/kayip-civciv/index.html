@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kayıp Civciv ve Cesur Anne Tavuk</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#18251d}canvas{display:block}</style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from '/core/runtime/stage.js';
+import { lerp, smoothstep, spring } from '/core/runtime/motion.js';
+
+const D=64, stage=new ExplainerStage({
+  id:'kayip-civciv-cesur-anne',title:'Kayıp Civciv ve Cesur Anne Tavuk',
+  duration:D,fps:30,bg:'#B9DDEB',lang:'tr',voice:'tr-TR-AhmetNeural',
+  narration:'Güneşli bir çiftlikte minik civciv, annesiyle mutlu bir gün geçiriyordu. Anne tavuk, yavrusuna yanından ayrılmamasını söyledi. Ama meraklı bir adam civcivi alıp götürdü. Civciv annesini çağırdı. Adamın ayağı taşa takıldı ve ikisi de çamura bulandı. Adam civcivi evine götürüp temizledi, ona rengârenk kıyafetler giydirdi. Ama civciv annesini özlüyordu. Cesur anne tavuk izleri takip ederek eve geldi ve yavrusunu istedi. Adam sonunda hatasını anladı. Civcivi annesine geri götürdü. Anne ve yavrusu sevgiyle kucaklaştı. Adam özür diledi ve bir daha hiçbir yavruyu annesinden ayırmayacağına söz verdi. Sevgi, hiçbir hediyeyle değiştirilemez.',
+  bgm:'bento_warm',
+  events:[{t:9,sfx:'whoosh'},{t:17,sfx:'pop'},{t:25,sfx:'chime'},{t:40,sfx:'whoosh'},{t:53,sfx:'chime'},{t:59,sfx:'chime'}]
+});
+const c=stage.ctx, TAU=Math.PI*2;
+const C={ink:'#594237',yellow:'#F8D34E',yellow2:'#E9B936',white:'#FFF8E9',red:'#D84C43',orange:'#F28B35',green:'#72975C',sky:'#A9D7E8',brown:'#926347',dark:'#493A36'};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=(a,b,t)=>smoothstep(a,b,t);
+const mix=(a,b,t)=>lerp(a,b,clamp(t));
+function rounded(x,y,w,h,r,fill,stroke=C.ink,lw=3){
+ c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
+ if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}
+}
+function ellipse(x,y,rx,ry,fill,stroke=null,lw=2){
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();
+ if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}
+}
+function line(x1,y1,x2,y2,color=C.ink,w=3){
+ c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.stroke();
+}
+function text(str,x,y,size=28,color='#fff',align='center'){
+ c.font='700 '+size+'px "Trebuchet MS",sans-serif';c.textAlign=align;c.textBaseline='middle';
+ c.lineJoin='round';c.strokeStyle='rgba(64,49,42,.7)';c.lineWidth=4;c.strokeText(str,x,y);
+ c.fillStyle=color;c.fillText(str,x,y);
+}
+function background(t,inside=false){
+ const g=c.createLinearGradient(0,0,0,675);
+ g.addColorStop(0,inside?'#E9C99C':'#A8D8EA');g.addColorStop(1,inside?'#F5E4C5':'#F7E8B5');
+ c.fillStyle=g;c.fillRect(0,0,1200,675);
+ if(!inside){
+  ellipse(1030,100,54,54,'#FFE28A',null);
+  for(let i=0;i<3;i++){
+   const x=((i*390+140-t*8)%1450+1450)%1450-100;
+   ellipse(x,110+i%2*45,55,18,'#FFF9E7');ellipse(x+42,101+i%2*45,40,24,'#FFF9E7');ellipse(x+76,112+i%2*45,50,17,'#FFF9E7');
+  }
+  ellipse(200,510,380,170,'#9FBD79',null);ellipse(780,535,510,190,'#85A96B',null);
+  c.fillStyle='#78985D';c.fillRect(0,565,1200,110);
+  // simple fence
+  for(let x=30;x<1200;x+=145){rounded(x,420,18,170,5,'#E8D2A3','#8C674A',2);}
+  rounded(0,465,1200,16,5,'#E8D2A3','#8C674A',2);rounded(0,520,1200,14,5,'#E8D2A3','#8C674A',2);
+  // tree
+  line(180,490,200,255,'#76513B',34);ellipse(185,240,100,85,'#668F55');ellipse(120,270,65,58,'#7FA565');ellipse(245,275,65,58,'#739A5B');
+  for(let i=0;i<7;i++)ellipse(130+i*22,238+(i%3)*19,5,5,'#D8B95D');
+ }
+}
+function chick(x,y,s=1,pose='happy',t=0,clothes=false){
+ c.save();c.translate(x,y);c.scale(s,s);
+ const bob=Math.sin(t*5)*3;
+ // feet
+ line(-18,43, -25,62,C.orange,7);line(14,43,22,62,C.orange,7);
+ line(-25,62,-39,64,C.orange,5);line(22,62,38,64,C.orange,5);
+ // wings
+ ellipse(-38,8,22,17,'#EFC13F',C.ink,2);ellipse(37,8,22,17,'#EFC13F',C.ink,2);
+ // body/head
+ ellipse(0,0+bob,54,57,C.yellow,C.ink,3);
+ // feather tufts
+ for(let i=-1;i<=1;i++) {c.beginPath();c.moveTo(i*9,-49);c.quadraticCurveTo(i*9-8,-72,i*9+5,-69);c.quadraticCurveTo(i*18,-61,i*9,-49);c.fillStyle=C.yellow;c.fill();c.strokeStyle=C.ink;c.lineWidth=2;c.stroke();}
+ if(clothes){rounded(-43,15,86,35,9,'#78B8D6',C.ink,2);ellipse(0,18,8,8,'#F6D77A');}
+ const sad=pose==='sad'||pose==='cry',surprised=pose==='surprised';
+ ellipse(-19,-8,10,14,'#fff',C.ink,1.5);ellipse(19,-8,10,14,'#fff',C.ink,1.5);
+ ellipse(-17,-7,4.8,8,C.dark);ellipse(21,-7,4.8,8,C.dark);
+ ellipse(-18,-10,2.5,3,'#fff');ellipse(20,-10,2.5,3,'#fff');
+ if(sad){line(-28,-28,-12,-31,C.ink,3);line(12,-31,27,-27,C.ink,3);}
+ c.beginPath();c.moveTo(-2,5);c.lineTo(18,9);c.lineTo(-1,17);c.closePath();c.fillStyle=C.orange;c.fill();c.strokeStyle=C.ink;c.lineWidth=2;c.stroke();
+ if(sad){c.beginPath();c.arc(1,30,9,Math.PI,TAU);c.strokeStyle=C.ink;c.lineWidth=2.5;c.stroke();}
+ else if(surprised)ellipse(3,29,5,7,C.ink);
+ else {c.beginPath();c.arc(0,21,10,.15,Math.PI-.15);c.strokeStyle=C.ink;c.lineWidth=2.5;c.stroke();}
+ if(pose==='cry')ellipse(30,4,4,8,'#74C5EA');
+ c.restore();
+}
+function hen(x,y,s=1,pose='calm',t=0){
+ c.save();c.translate(x,y);c.scale(s,s);
+ // tail feathers
+ for(let i=0;i<3;i++){c.beginPath();c.ellipse(-53,-4-i*11,22,10,-.5,0,TAU);c.fillStyle=i%2?'#E9E2D3':C.white;c.fill();c.strokeStyle=C.ink;c.lineWidth=2;c.stroke();}
+ // feet
+ line(-20,53,-25,75,C.orange,7);line(23,53,27,75,C.orange,7);line(-25,75,-39,77,C.orange,5);line(27,75,42,77,C.orange,5);
+ // wing/body
+ ellipse(0,0,70,58,C.white,C.ink,3);ellipse(-8,8,43,28,'#EEE9DC',C.ink,2);
+ // neck and head
+ ellipse(35,-38,35,40,C.white,C.ink,3);
+ // comb
+ for(let i=0;i<3;i++)ellipse(17+i*15,-76-(i===1?8:0),12,16,C.red,C.ink,2);
+ ellipse(47,-27,7,10,C.red,C.ink,1);
+ ellipse(45,-44,7,9,'#fff');ellipse(47,-43,3.5,5,C.dark);
+ c.beginPath();c.moveTo(62,-34);c.lineTo(89,-27);c.lineTo(62,-19);c.closePath();c.fillStyle=C.orange;c.fill();c.strokeStyle=C.ink;c.lineWidth=2;c.stroke();
+ if(pose==='brave'){line(39,-61,54,-58,C.ink,3);}
+ c.restore();
+}
+function man(x,y,s=1,pose='walk',t=0){
+ c.save();c.translate(x,y);c.scale(s,s);
+ // shoes and legs
+ line(-18,75,-22,119,'#55423B',15);line(22,75,30,119,'#55423B',15);
+ ellipse(-28,121,20,9,'#443A37');ellipse(33,121,20,9,'#443A37');
+ // shirt torso
+ rounded(-53,-20,106,105,22,'#5C9A78',C.ink,3);
+ // arms
+ line(-47,-2,-77,37,'#F1C49D',13);line(48,-2,75,25,'#F1C49D',13);
+ // neck and head
+ rounded(-16,-45,32,34,9,'#E9B58D',C.ink,2);
+ ellipse(0,-77,54,56,'#F1C49D',C.ink,3);
+ // hair
+ c.beginPath();c.moveTo(-52,-80);c.quadraticCurveTo(-60,-143,0,-139);c.quadraticCurveTo(58,-139,53,-81);c.quadraticCurveTo(15,-109,-52,-80);c.fillStyle='#594238';c.fill();c.strokeStyle=C.ink;c.lineWidth=3;c.stroke();
+ ellipse(-20,-78,7,9,'#fff');ellipse(18,-78,7,9,'#fff');ellipse(-18,-77,3,5,C.dark);ellipse(20,-77,3,5,C.dark);
+ if(pose==='oops'){c.beginPath();c.arc(0,-49,10,0,TAU);c.fillStyle=C.dark;c.fill();}
+ else {c.beginPath();c.arc(0,-56,15,.15,Math.PI-.15);c.strokeStyle=C.ink;c.lineWidth=3;c.stroke();}
+ // stubble and blush
+ for(let i=0;i<7;i++)ellipse(-20+i*7,-44+(i%2)*5,1.7,2,C.brown);
+ ellipse(-36,-57,8,4,'#E99D8C');ellipse(36,-57,8,4,'#E99D8C');
+ c.restore();
+}
+function house(){
+ rounded(710,180,400,365,14,'#E9C99C','#805A45',5);
+ c.beginPath();c.moveTo(675,195);c.lineTo(910,55);c.lineTo(1145,195);c.closePath();c.fillStyle='#B9684D';c.fill();c.strokeStyle='#704638';c.lineWidth=5;c.stroke();
+ rounded(860,330,110,215,8,'#8A6048','#604337',4);
+ rounded(745,245,92,85,8,'#9CD0E3','#805A45',4);line(791,247,791,327,'#805A45',4);line(746,288,836,288,'#805A45',4);
+}
+function caption(line1,line2=''){
+ rounded(80,570,1040,78,18,'rgba(62,48,40,.82)',null);
+ text(line1,600,line2?594:610,25,'#fff');
+ if(line2)text(line2,600,626,20,'#FFE6A7');
+}
+function scene(t,st){
+ const sceneIdx=Math.min(7,Math.floor(t/8));const u=(t-sceneIdx*8)/8;
+ background(t,sceneIdx===3||sceneIdx===4);
+ if(sceneIdx===0){
+  hen(340,440,1.15,'calm',t);chick(500+Math.sin(t*1.5)*16,478,.86,'happy',t);
+  // scattered grain
+  for(let i=0;i<18;i++)ellipse(430+(i%6)*20,550+Math.floor(i/6)*8,4,3,'#E7C36B');
+  text('GÜNEŞLİ BİR ÇİFTLİKTE…',600,92,34,'#fff');
+  if(u>.25)caption('Anne: “Civcivim, yanımdan ayrılma olur mu?”','Civciv: “Tamam anne!”');
+ } else if(sceneIdx===1){
+  hen(240,440,1.05,'calm',t);
+  const mx=mix(1040,770,ease(0,.7,u));
+  man(mx,405,.9,'walk',t);
+  chick(520,478,.86,u<.35?'happy':'surprised',t);
+  if(u>.48){c.save();c.translate(540,415);c.rotate(-.2);ellipse(0,0,35,20,C.yellow,C.ink,2);c.restore();}
+  text('AMA BEKLENMEDİK BİR MİSAFİR GELDİ!',600,92,30,'#fff');
+  if(u>.42)caption('Civciv: “Anneee! Neredesin?”');
+ } else if(sceneIdx===2){
+  background(t,false);
+  // mud patch
+  ellipse(670,575,260,52,'#80634E',null);
+  man(mix(550,720,ease(0,.55,u)),mix(410,460,ease(0,.55,u)),.9,'oops',t);
+  chick(670,370,.75,'surprised',t);
+  for(let i=0;i<8;i++){const a=i*TAU/8;ellipse(670+Math.cos(a)*u*115,440+Math.sin(a)*u*50,7,5,'#88654C');}
+  text('HOP! ÇAMURLU BİR SÜRPRİZ!',600,92,32,'#fff');
+  if(u>.45)caption('Adam: “Eyvah, çamura düştüm!”','Civciv: “Ben de çamur banyosu yaptım!”');
+ } else if(sceneIdx===3){
+  house();
+  // bath tub
+  rounded(245,430,300,115,28,'#B5DCE6','#6B8F9B',4);ellipse(395,435,135,22,'#E9F5F4','#6B8F9B',3);
+  chick(390,405,.8,'sad',t,true);
+  man(625,420,.88,'walk',t);
+  text('ADAM ONU TEMİZLEYİP GİYDİRDİ',600,100,31,'#75513D');
+  if(u>.35)caption('Civciv: “Annemi özledim…”');
+ } else if(sceneIdx===4){
+  house();
+  man(850,420,.9,'oops',t);
+  hen(670,440,1.05,'brave',t);
+  chick(760,500,.68,'sad',t,true);
+  text('CESUR ANNE YAVRUSUNU BULDU!',600,92,32,'#75513D');
+  if(u>.24)caption('Anne: “Yavrumu bana geri ver!”','Adam: “Ben… hata yaptım.”');
+ } else if(sceneIdx===5){
+  background(t,false);
+  hen(390,440,1.1,'calm',t);chick(530,478,.82,'sad',t,true);
+  man(mix(850,720,ease(0,.6,u)),430,.9,'walk',t);
+  text('ADAM HATASINI ANLADI',600,92,34,'#fff');
+  if(u>.3)caption('Adam: “Özür dilerim. Seni annene götürüyorum.”');
+ } else if(sceneIdx===6){
+  hen(485,440,1.08,'calm',t);chick(565,470,.88,'happy',t);
+  // loving wing embrace
+  c.beginPath();c.ellipse(540,480,115,50,0,0,TAU);c.strokeStyle='#E4DCCD';c.lineWidth=10;c.stroke();
+  man(830,430,.8,'walk',t);
+  text('YENİDEN BİRLİKTELER!',600,92,36,'#fff');
+  if(u>.25)caption('Civciv: “Yavruları annelerinden ayırma olur mu?”','Adam: “Söz veriyorum. Özür dilerim.”');
+ } else {
+  background(t,false);
+  hen(470,440,1.05,'calm',t);chick(570,475,.85,'happy',t);
+  text('SEVGİ, HİÇBİR HEDİYEYLE',600,245,42,'#fff');
+  text('DEĞİŞTİRİLEMEZ!',600,310,54,'#FFE58A');
+  text('KAYIP CİVCİV VE CESUR ANNE TAVUK',600,405,24,'#fff');
+ }
+}
+stage.start((t,st)=>{
+ const s=1.6; c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,st.W,st.H);
+ c.scale(s,s);
+ const old=c.globalAlpha;
+ const idx=Math.floor(t/8),u=(t%8)/8;
+ c.save();
+ // subtle filmic camera push on each beat
+ const zoom=1+0.025*ease(0,1,u);
+ c.translate(600,337.5);c.scale(zoom,zoom);c.translate(-600,-337.5);
+ scene(t,st);
+ c.restore();
+ // Soft vignette and tiny paper-grain speckles.
+ const vg=c.createRadialGradient(600,330,230,600,330,780);
+ vg.addColorStop(0,'rgba(40,30,20,0)');vg.addColorStop(1,'rgba(40,30,20,.17)');
+ c.fillStyle=vg;c.fillRect(0,0,1200,675);
+ if(t<63){c.fillStyle='rgba(255,248,220,.055)';for(let i=0;i<65;i++){const x=(i*193+Math.floor(t*13)*17)%1200,y=(i*97)%675;c.fillRect(x,y,1,1);}}
+});
+</script>
+</body>
+</html>

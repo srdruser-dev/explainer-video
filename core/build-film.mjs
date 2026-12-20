@@ -76,6 +76,7 @@ export async function buildCompleteFilm({
             meta.narration,
             "--lang",
             meta.lang || "en",
+            ...(meta.voice ? ["--voice", meta.voice] : []),
             "--out-wav",
             voiceWav,
             "--out-srt",
