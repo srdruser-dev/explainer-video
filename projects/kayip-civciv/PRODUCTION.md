@@ -73,8 +73,8 @@ See SHOTLIST.md for timing, framing, actions, and dialogue.
 - [x] Story structure and continuity bible
 - [x] Shot list and Turkish dialogue draft
 - [x] Narration and end-card copy
-- [ ] Character artwork / scene animation
-- [ ] Voice recording or Turkish neural TTS
+- [x] Original vector character artwork and 8 animated beats in `index.html`
+- [ ] Turkish neural narration render (workflow uses `tr-TR-AhmetNeural`; verify generated audio)
 - [ ] Music and sound effects mix
 - [ ] Dual-aspect QA
-- [ ] Final MP4 render and visual inspection
+- [ ] Final MP4 render and visual inspection (manual GitHub Actions workflow)
