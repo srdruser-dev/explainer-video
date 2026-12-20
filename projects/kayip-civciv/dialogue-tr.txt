@@ -1,0 +1,30 @@
+# Karakter replikleri — Türkçe
+
+## Anne Tavuk
+- “Civcivim, burada benim yanımdan ayrılma. Çiftlik büyük; gözümün önünde ol, olur mu?”
+- “Gıdak! Yavrumu neden benden ayırdın? Onun yeri benim yanım!”
+- “Bir yavrunun en güzel yeri, annesinin sevgi dolu kanatlarının altıdır.”
+- “Canım yavrum! Bir daha yanımdan ayrılma.”
+
+## Civciv
+- “Tamam anne! Şu sarı taneler çok lezzetli!”
+- “Anneee! Anne, neredesin?”
+- “Ben de çamur banyosu yaptım galiba!”
+- “Ama ben kıyafet istemiyorum… Annemi istiyorum. Evimi özledim.”
+- “Lütfen beni anneme götür. Onunla olmak istiyorum.”
+- “Anneciğim!”
+- “Bebekleri annelerinden ayırma olur mu?”
+
+## Adam
+- “Aaa, ne kadar minik ve tatlı! Seni biraz gezdirelim bakalım.”
+- “Hop… Aaa! Çamura düştüm!”
+- “Şimdi tertemiz oldun. Bak, sana rengârenk kıyafetler de aldım.”
+- “Ben sadece ona güzel bir yuva verdiğimi sanmıştım…”
+- “Haklısın küçük dostum. Seni annenle ayırmamalıydım. Hemen evine dönüyoruz.”
+- “Söz veriyorum. Özür dilerim.”
+
+## Voice direction
+- Anne Tavuk: sıcak, güven veren, gerektiğinde kararlı; orta perdede kadın sesi.
+- Civciv: küçük çocuk sesi hissi veren, neşeli ve meraklı; korku anında ince ama doğal.
+- Adam: orta-kalın perdede, komik ve mahcup; son sahnede yumuşak ve samimi.
+- Keep every line gentle and child-safe. Do not shout aggressively.
