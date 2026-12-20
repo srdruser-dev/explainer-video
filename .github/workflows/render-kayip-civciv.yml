@@ -42,11 +42,11 @@ jobs:
           PYTHON: python
         run: |
           mkdir -p out
-          node core/build-film.mjs projects/kayip-civciv/index.html \\
-            --aspect 16:9 \\
-            --fps 30 \\
-            --out out/kayip-civciv-1080p.mp4 \\
-            --webp out/kayip-civciv-preview.webp \\
+          node core/build-film.mjs projects/kayip-civciv/index.html \
+            --aspect 16:9 \
+            --fps 30 \
+            --out out/kayip-civciv-1080p.mp4 \
+            --webp out/kayip-civciv-preview.webp \
             --poster out/kayip-civciv-poster.webp
       - name: Upload rendered video and preview
         uses: actions/upload-artifact@v4
