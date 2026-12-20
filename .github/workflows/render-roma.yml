@@ -1,0 +1,53 @@
+name: Render Roma history animation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/render-roma.yml'
+      - 'projects/roma-imparatorlugu/**'
+      - 'core/build-film.mjs'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install system and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy pillow edge-tts
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Install headless Chromium
+        run: npx playwright-core install chromium --with-deps
+      - name: Run visual QA and render MP4
+        env:
+          PYTHON: python
+        run: |
+          mkdir -p out
+          node core/build-film.mjs projects/roma-imparatorlugu/index.html --aspect 16:9 --fps 30 --out out/roma-imparatorlugu-1080p.mp4 --webp out/roma-imparatorlugu-preview.webp --poster out/roma-imparatorlugu-poster.webp
+      - name: Upload rendered video and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: roma-imparatorlugu-animation
+          path: |
+            out/roma-imparatorlugu-1080p.mp4
+            out/roma-imparatorlugu-preview.webp
+            out/roma-imparatorlugu-poster.webp
+            out/roma-imparatorlugu-1080p.srt
+          if-no-files-found: error
+          retention-days: 14
