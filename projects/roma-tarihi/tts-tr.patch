@@ -1,0 +1,18 @@
+diff --git a/core/audio/tts_align.py b/core/audio/tts_align.py
+--- a/core/audio/tts_align.py
++++ b/core/audio/tts_align.py
+@@
+ DEFAULT_VOICES = {
+     "en": "en-US-ChristopherNeural",
+     "en-female": "en-US-AriaNeural",
++    "tr": "tr-TR-AhmetNeural",
++    "tr-female": "tr-TR-EmelNeural",
+     "zh": "zh-CN-YunxiNeural",
+     "zh-female": "zh-CN-XiaoxiaoNeural",
+ }
+@@
+-            voice_arg = ["-v", "Tingting"] if lang.startswith("zh") else ["-v", "Samantha"]
++            voice_arg = ["-v", "Yelda"] if lang.startswith("tr") else (["-v", "Tingting"] if lang.startswith("zh") else ["-v", "Samantha"])
+@@
+-    p.add_argument("--lang", default="en", help="Language preset: en, en-female, zh, zh-female")
++    p.add_argument("--lang", default="en", help="Language preset: en, en-female, tr, tr-female, zh, zh-female")
