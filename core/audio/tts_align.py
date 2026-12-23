@@ -19,6 +19,8 @@ import tempfile
 DEFAULT_VOICES = {
     "en": "en-US-ChristopherNeural",
     "en-female": "en-US-AriaNeural",
+    "tr": "tr-TR-AhmetNeural",
+    "tr-female": "tr-TR-EmelNeural",
     "zh": "zh-CN-YunxiNeural",
     "zh-female": "zh-CN-XiaoxiaoNeural",
 }
@@ -120,7 +122,7 @@ def fallback_offline_tts(text: str, out_wav: str, lang: str) -> tuple:
         with tempfile.NamedTemporaryFile(suffix=".aiff", delete=False) as tf:
             tmp_aiff = tf.name
         try:
-            voice_arg = ["-v", "Tingting"] if lang.startswith("zh") else ["-v", "Samantha"]
+            voice_arg = ["-v", "Yelda"] if lang.startswith("tr") else (["-v", "Tingting"] if lang.startswith("zh") else ["-v", "Samantha"])
             subprocess.run(["say", *voice_arg, "-o", tmp_aiff, text], check=True)
             subprocess.run([
                 "ffmpeg", "-y", "-i", tmp_aiff, "-ar", "48000", "-ac", "2", out_wav
@@ -202,7 +204,7 @@ def main():
     p = argparse.ArgumentParser(description="Generate neural TTS voiceover + word-aligned captions")
     p.add_argument("--text", help="Narration script text")
     p.add_argument("--script-file", help="Path to text file containing narration")
-    p.add_argument("--lang", default="en", help="Language preset: en, en-female, zh, zh-female")
+    p.add_argument("--lang", default="en", help="Language preset: en, en-female, tr, tr-female, zh, zh-female")
     p.add_argument("--voice", default=None, help="Explicit edge-tts voice name")
     p.add_argument("--rate", default="+0%", help="Speech rate adjustment, e.g. +5%%")
     p.add_argument("--offline", action="store_true", help="Force local offline TTS fallback")
