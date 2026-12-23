@@ -1,9 +1,9 @@
 # Roma Tarihi — Explainer Video projesi
 
-Bu proje, doorlessai/explainer-video motorunun ExplainerStage, Canvas sahne çizimi, Türkçe TTS, altyazı ve ses miksajı akışını kullanır.
+Bu proje, doorlessai/explainer-video motorunun ExplainerStage, Three.js WebGL minyatür setleri, Canvas belgesel grafikleri, Türkçe TTS, altyazı ve ses miksajı akışını kullanır.
 
 ## İçerik
-- index.html — 8 bölümlü, zaman tabanlı animasyon sahnesi.
+- index.html — 8 bölümlü, Three.js 3D sahne setleri ve zaman tabanlı Canvas animasyonları.
 - narration.txt — Türkçe belgesel seslendirme metni.
 - storyboard.md — sahne akışı ve görsel yönetmen notları.
 - render.sh — yerel MP4 üretim komutu.
