@@ -7,14 +7,13 @@ Bu proje, doorlessai/explainer-video motorunun ExplainerStage, Canvas sahne çiz
 - narration.txt — Türkçe belgesel seslendirme metni.
 - storyboard.md — sahne akışı ve görsel yönetmen notları.
 - render.sh — yerel MP4 üretim komutu.
-- tts-tr.patch — Türkçe neural TTS varsayılan sesleri için küçük motor yaması.
+- Motor desteği — Türkçe neural TTS varsayılan sesleri eklendi.
 
 ## Kurulum ve render
 Depo kök klasöründe:
 
     npm install
     python3 -m pip install edge-tts
-    git apply projects/roma-tarihi/tts-tr.patch
     chmod +x projects/roma-tarihi/render.sh
     ./projects/roma-tarihi/render.sh
 
