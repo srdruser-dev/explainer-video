@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roma'nın Yükselişi ve Dönüşümü</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>html,body{margin:0;background:#171b20;overflow:hidden}canvas{display:block}</style>
+</head><body><script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, smoothstep, Easing, TAU } from "/core/runtime/motion.js";
+
+const beats=[
+[0,"Kuruluş","Roma'nın hikâyesi, küçük bir yerleşimin Akdeniz dünyasının merkezine dönüşmesinin hikâyesidir. Geleneksel anlatıya göre şehir, MÖ 753 yılında Romulus tarafından kuruldu. Bu tarih, efsane ile tarihin iç içe geçtiği başlangıç noktasıdır."],
+[20,"Cumhuriyet","İlk yüzyıllarda Roma krallarla yönetildi. MÖ 509'da son kralın uzaklaştırılmasıyla Cumhuriyet dönemi başladı. Yönetim; senato, seçilmiş magistralar ve halk meclisleri arasında paylaşılıyordu. Ancak bu düzen eşitlikçi değildi. Patriciler ile plebler arasındaki mücadele, Roma siyasetini uzun süre şekillendirdi."],
+[40,"Lejyonlar","Roma'nın büyümesinde ordusu ve yolları belirleyici oldu. Lejyonlar disiplinli birlikler hâlinde savaşıyor; mühendisler köprüler, yollar ve kaleler inşa ediyordu. İtalya'daki rakiplerini aşan Roma, Kartaca ile yaptığı Pön Savaşları'nın ardından Akdeniz'de büyük bir güç hâline geldi."],
+[60,"Sezar","Fetihler zenginlik getirdi ama Cumhuriyet'in dengesini de sarstı. Toprak ve servet az sayıda elde toplanırken, komutanların kişisel orduları ve siyasi rekabet güç kazandı. Jül Sezar'ın yükselişi bu krizin simgesi oldu. MÖ 44'te öldürülmesi Cumhuriyet'i kurtarmadı; iç savaşların ardından Octavianus üstün geldi."],
+[80,"Augustus","MÖ 27'de Augustus unvanını alan Octavianus, imparatorluk dönemini başlattı. Cumhuriyet kurumları yaşamaya devam etti, fakat gerçek güç imparatorun elinde toplandı. Uzun süren istikrar döneminde ticaret, kentler, hukuk, mimari ve Akdeniz ulaşımı gelişti."],
+[100,"Günlük hayat","Roma'da hayat yalnızca saraylardan ibaret değildi. Kalabalık apartmanlarda yaşayan sıradan insanlar, hamamlarda buluşuyor, forumlarda alışveriş yapıyor ve gösterileri izliyordu. Kolezyum gibi büyük yapılar imparatorluğun mühendisliğini ve aynı zamanda sert toplumsal düzenini gözler önüne seriyordu."],
+[120,"Bölünme","Zamanla sınırlar büyüdü, yönetim zorlaştı. Ekonomik sorunlar, taht mücadeleleri, askerî baskılar ve sınır hareketleri imparatorluğu yıprattı. 395 yılında yönetim kalıcı biçimde Doğu ve Batı olarak ayrıldı. Doğu Roma, başkenti Konstantinopolis olan güçlü bir devlet olarak varlığını sürdürdü."],
+[140,"Batı'nın sonu","476 yılında Batı Roma'nın son imparatoru tahttan indirildi. Bu tarih, Batı'daki imparatorluk yönetiminin sonu kabul edilir; Roma dünyasının tamamının bir anda yok oluşu değildir. Doğu Roma yüzyıllarca yaşadı. Roma'nın yolları, hukuk mirası, dili, mimarisi ve siyasi fikirleri ise Avrupa tarihini şekillendirmeyi sürdürdü."]
+];
+const duration=160;
+const st=new ExplainerStage({id:"roma-tarihi",title:"Roma'nın Yükselişi ve Dönüşümü",duration,fps:30,bg:"#1b2025",
+chapters:beats.map(([start,title],i)=>({start,title,end:beats[i+1]?.[0]??duration})),
+events:[[.5,"paper_flip"],[4.2,"chime"],[20,"stamp"],[40,"whoosh"],[45,"radar_ping"],[60,"sub_drop"],[64,"stamp"],[80,"chime"],[100,"whoosh"],[108,"pop"],[120,"riser"],[140,"paper_flip"],[151,"chime"]].map(([t,sfx])=>({t,sfx,gain:.72}))});
+st.meta.lang="tr"; st.meta.bgm="docu_drone"; st.meta.narration=beats.map(b=>b[2]).join(" ");
+const c=st.ctx, gold="#d8a94b", pale="#f8f0df", {sin,cos,PI}=Math;
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function circle(x,y,r,color,stroke=null,lw=2){c.beginPath();c.arc(x,y,r,0,TAU);if(color){c.fillStyle=color;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+function poly(points,color){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill()}
+function line(x1,y1,x2,y2,color,lw=2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=lw;c.stroke()}
+function title(s,x,y,size,maxWidth,color=pale){st.drawText(s,x,y,{family:'Georgia,serif',size,maxWidth,weight:700,color,align:"center",baseline:"middle",role:"title"})}
+function sub(s,x,y,size,maxWidth){st.drawText(s,x,y,{family:"Arial,sans-serif",size,maxWidth,weight:700,color:pale,align:"center",baseline:"middle"})}
+function bg(){const g=c.createLinearGradient(0,0,0,st.H);g.addColorStop(0,"#27333a");g.addColorStop(.6,"#766650");g.addColorStop(1,"#211f20");rect(0,0,st.W,st.H,g)}
+function pillars(cx,base,scale,count){for(let i=0;i<count;i++){const x=cx+(i-(count-1)/2)*68*scale;rect(x-23*scale,base-240*scale,46*scale,240*scale,"#d8c9aa");rect(x-31*scale,base-246*scale,62*scale,13*scale,"#f0dfbd");rect(x-31*scale,base-8*scale,62*scale,12*scale,"#b7a487");for(let k=0;k<3;k++)rect(x-15*scale+k*14*scale,base-220*scale,3*scale,198*scale,"#b6a486")}}
+function city(t){bg();const W=st.W,H=st.H,p=st.isPortrait,s=Math.min(W/1300,H/800),base=H*(p?.76:.79);
+poly([[0,base-100*s],[W*.22,base-170*s],[W*.42,base-130*s],[W*.61,base-190*s],[W*.82,base-115*s],[W,base-155*s],[W,base+80*s],[0,base+80*s]],"#536f72");
+for(let i=0;i<8;i++){const x=(i*173+35)*s,y=base-(90+(i%3)*35)*s;circle(x,y,90*s,"#665d4d");circle(x-15*s,y-20*s,75*s,"#85735b")}
+for(let i=0;i<13;i++){const x=(i*97+25)*s,y=base-(120+(i%4)*24)*s;rect(x,y-90*s,50*s,90*s,i%2?"#b99f79":"#d0b992");poly([[x-8*s,y-90*s],[x+25*s,y-122*s],[x+58*s,y-90*s]],"#8e7659")}
+circle(W*.5,H*.48,Math.min(W,H)*.22,null,"#d8a94b",3);title("ROMA",W*.5,H*.2,p?78:96,700,gold);sub("MÖ 753 · GELENEKSEL KURULUŞ TARİHİ",W*.5,H*.29,p?22:25,900)}
+function forum(t){bg();const W=st.W,H=st.H,p=st.isPortrait,s=Math.min(W/1300,H/800),base=H*(p?.72:.75);
+for(let i=0;i<5;i++)poly([[W*.15+i*8*s,base+i*18*s],[W*.85-i*8*s,base+i*18*s],[W*.8-i*8*s,base+(i+1)*18*s],[W*.2+i*8*s,base+(i+1)*18*s]],i%2?"#9c8a6d":"#c7b697");
+pillars(W*.5,base,Math.min(s,p?1.1:1.25),p?5:8);title("CIVITAS",W*.5,H*.17,p?66:82,700,gold);sub("MÖ 509 · CUMHURİYET",W*.5,H*.26,p?27:31,800)}
+function legion(t){bg();const W=st.W,H=st.H,p=st.isPortrait,s=Math.min(W/1300,H/800);
+poly([[W*.43,H*.32],[W*.57,H*.32],[W*.92,H*.76],[W*.08,H*.76]],"#b6a487");
+for(let i=0;i<7;i++){const y=H*(.4+i*.065),f=.36+i*.12;line(W*(.5-f),y,W*(.5+f),y,"#e6d4b4",2)}
+for(let row=0;row<3;row++)for(let i=0;i<9;i++){const x=W*.16+i*W*.085+(row%2)*W*.04,y=H*(.43+row*.115),r=(20+row*9)*s;circle(x,y,r,"#923f32","#e5c58e",3);circle(x,y,r*.67,null,gold,2);line(x-r*.45,y,x+r*.45,y,gold,3);line(x,y-r*.45,x,y+r*.45,gold,3)}
+title("LEGIONES",W*.5,H*.16,p?64:84,700,gold);sub("YOL · MÜHENDİSLİK · DİSİPLİN",W*.5,H*.25,p?23:28,900)}
+function caesar(t){bg();const W=st.W,H=st.H,p=st.isPortrait,s=Math.min(W/1300,H/800),cx=W*.5,cy=H*(p?.55:.53),r=Math.min(W,H);
+circle(cx,cy-H*.1,r*.105,"#c9b89a","#e8d8bb",3);poly([[cx-W*.15,cy+H*.28],[cx-W*.12,cy+H*.04],[cx-W*.06,cy-H*.02],[cx+W*.07,cy-H*.02],[cx+W*.13,cy+H*.05],[cx+W*.17,cy+H*.28]],"#c9b89a");
+for(let i=0;i<13;i++){const a=-PI*.85+i*.14;circle(cx+cos(a)*r*.14,cy-H*.1+sin(a)*r*.13,8*s,"#7e925e")}
+circle(cx,cy+H*.31,r*.095,"#8c4234",gold,4);line(cx-55*s,cy+H*.25,cx+40*s,cy+H*.38,"#e6c38b",4);line(cx+30*s,cy+H*.24,cx-15*s,cy+H*.4,"#e6c38b",4);
+title("CAESAR",cx,H*.15,p?68:86,700,gold);sub("MÖ 44 · CUMHURİYET KRİZİ",cx,H*.24,p?25:30,900)}
+function augustus(t){bg();const W=st.W,H=st.H,p=st.isPortrait,s=Math.min(W/1300,H/800),base=H*(p?.76:.79);
+for(let i=0;i<7;i++){const x=W*(.05+i*.15),h=H*(.28+(i%3)*.035);rect(x,base-h,W*.12,18*s,"#cdb995");rect(x,base-h+18*s,W*.12,base-(base-h+18*s),"#cdb995");rect(x+W*.025,base-h+45*s,W*.07,base-(base-h+45*s),"#27333a")}
+for(let i=0;i<7;i++){const x=W*(.05+i*.15);c.beginPath();c.arc(x+W*.06,base-H*.07,W*.045,PI,0);c.lineTo(x+W*.105,base);c.lineTo(x+W*.015,base);c.closePath();c.fillStyle="#34434a";c.fill()}
+title("AUGUSTUS",W*.5,H*.16,p?62:82,900,gold);sub("MÖ 27 · İMPARATORLUK DÖNEMİ",W*.5,H*.25,p?23:29,1000)}
+function colosseum(t){bg();const W=st.W,H=st.H,p=st.isPortrait,cx=W*.5,cy=H*(p?.58:.57),rx=Math.min(W,H)*.34,ry=Math.min(W,H)*.16,s=Math.min(W/1300,H/800);
+for(let tier=0;tier<4;tier++){c.beginPath();c.ellipse(cx,cy-tier*H*.025,rx-tier*12*s,ry-tier*5*s,0,0,TAU);c.fillStyle=["#a88d6c","#c3a982","#d3bb95","#8c7458"][tier];c.fill();c.strokeStyle="#e5d1ad";c.lineWidth=3;c.stroke();for(let i=0;i<28;i++){const a=i*TAU/28;c.beginPath();c.ellipse(cx+cos(a)*(rx-tier*12*s),cy-tier*H*.025+sin(a)*(ry-tier*5*s),5*s,10*s,0,0,TAU);c.fillStyle="#3b3732";c.fill()}}
+c.beginPath();c.ellipse(cx,cy-H*.08,rx*.55,ry*.48,0,0,TAU);c.fillStyle="#342f2b";c.fill();title("ROMA'DA YAŞAM",cx,H*.15,p?53:76,1000,gold);sub("FORUM · HAMAMLAR · KOLEZYUM",cx,H*.24,p?22:28,1000)}
+function divide(t){bg();const W=st.W,H=st.H,p=st.isPortrait,cx=W*.5,cy=H*.55,rx=W*(p?.31:.34),ry=H*.23;
+c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,TAU);c.fillStyle="#bba27e";c.fill();c.save();c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,TAU);c.clip();rect(0,0,W*.5,H,"#9a503b");rect(W*.5,0,W*.5,H,"#3d7180");c.restore();line(cx,cy-ry,cx,cy+ry,"#f2d7a8",5);
+for(let i=0;i<5;i++)circle(cx,cy,25+i*24,null,"#f0d39a77",2);
+title("DOĞU",W*.28,H*.25,p?44:62,500);title("BATI",W*.72,H*.25,p?44:62,500);sub("MS 395 · KALICI BÖLÜNME",cx,H*.16,p?23:29,900)}
+function ending(t){bg();const W=st.W,H=st.H,p=st.isPortrait;
+pillars(W*.28,H*.73,Math.min(W/1300,H/800)*.8,3);
+for(let i=0;i<4;i++){const x=W*(.57+i*.075);rect(x,H*.38,Math.max(8,W*.025),H*.3,"#3e6d79");poly([[x-5,H*.38],[x+W*.012,H*.32],[x+W*.04,H*.38]],"#d3bd94")}
+for(let i=0;i<5;i++){const x=W*(.14+i*.15);line(x,H*.75,x+W*.06,H*.82,"#b99e78",4)}
+title("476",W*.5,H*.16,p?80:108,500,gold);sub("BATI ROMA'NIN SONU",W*.5,H*.25,p?25:31,900);sub("DOĞU ROMA YAŞAMAYA DEVAM ETTİ",W*.5,H*.86,p?20:24,1100)}
+const scenes=[city,forum,legion,caesar,augustus,colosseum,divide,ending];
+st.start(t=>{const index=Math.min(7,Math.floor(t/20)),local=t-index*20,zoom=1+.018*Math.sin(local*.22);c.save();c.translate(st.W*.5,st.H*.5);c.scale(zoom,zoom);c.translate(-st.W*.5,-st.H*.5);scenes[index](local);c.restore();
+const fade=1-smoothstep(18.7,20,t);if(fade>0&&index<7){c.fillStyle="rgba(15,18,20,"+(.12*fade)+")";c.fillRect(0,0,st.W,st.H)}
+});
+</script></body></html>
