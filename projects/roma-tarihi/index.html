@@ -5,6 +5,7 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 <style>html,body{margin:0;background:#171b20;overflow:hidden}canvas{display:block}</style>
 </head><body><script type="module">
+import * as THREE from "three";
 import { ExplainerStage } from "/core/runtime/stage.js";
 import { clamp, smoothstep, Easing, TAU } from "/core/runtime/motion.js";
 
@@ -30,7 +31,7 @@ function poly(points,color){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x
 function line(x1,y1,x2,y2,color,lw=2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=lw;c.stroke()}
 function title(s,x,y,size,maxWidth,color=pale){st.drawText(s,x,y,{family:'Georgia,serif',size,maxWidth,weight:700,color,align:"center",baseline:"middle",role:"title"})}
 function sub(s,x,y,size,maxWidth){st.drawText(s,x,y,{family:"Arial,sans-serif",size,maxWidth,weight:700,color:pale,align:"center",baseline:"middle"})}
-function bg(){const g=c.createLinearGradient(0,0,0,st.H);g.addColorStop(0,"#27333a");g.addColorStop(.6,"#766650");g.addColorStop(1,"#211f20");rect(0,0,st.W,st.H,g)}
+function bg(){const g=c.createLinearGradient(0,0,0,st.H);g.addColorStop(0,"rgba(25,37,44,.48)");g.addColorStop(.6,"rgba(91,72,49,.40)");g.addColorStop(1,"rgba(20,20,22,.66)");rect(0,0,st.W,st.H,g)}
 function pillars(cx,base,scale,count){for(let i=0;i<count;i++){const x=cx+(i-(count-1)/2)*68*scale;rect(x-23*scale,base-240*scale,46*scale,240*scale,"#d8c9aa");rect(x-31*scale,base-246*scale,62*scale,13*scale,"#f0dfbd");rect(x-31*scale,base-8*scale,62*scale,12*scale,"#b7a487");for(let k=0;k<3;k++)rect(x-15*scale+k*14*scale,base-220*scale,3*scale,198*scale,"#b6a486")}}
 function city(t){bg();const W=st.W,H=st.H,p=st.isPortrait,s=Math.min(W/1300,H/800),base=H*(p?.76:.79);
 poly([[0,base-100*s],[W*.22,base-170*s],[W*.42,base-130*s],[W*.61,base-190*s],[W*.82,base-115*s],[W,base-155*s],[W,base+80*s],[0,base+80*s]],"#536f72");
@@ -66,8 +67,96 @@ pillars(W*.28,H*.73,Math.min(W/1300,H/800)*.8,3);
 for(let i=0;i<4;i++){const x=W*(.57+i*.075);rect(x,H*.38,Math.max(8,W*.025),H*.3,"#3e6d79");poly([[x-5,H*.38],[x+W*.012,H*.32],[x+W*.04,H*.38]],"#d3bd94")}
 for(let i=0;i<5;i++){const x=W*(.14+i*.15);line(x,H*.75,x+W*.06,H*.82,"#b99e78",4)}
 title("476",W*.5,H*.16,p?80:108,500,gold);sub("BATI ROMA'NIN SONU",W*.5,H*.25,p?25:31,900);sub("DOĞU ROMA YAŞAMAYA DEVAM ETTİ",W*.5,H*.86,p?20:24,1100)}
+
+/* Real-time Three.js miniature sets sit behind the editorial Canvas layer. */
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setPixelRatio(1);
+renderer.setSize(st.W,st.H,false);
+renderer.setClearColor(0x000000,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.domElement.style.position="absolute";
+renderer.domElement.style.inset="0";
+renderer.domElement.style.width="100%";
+renderer.domElement.style.height="100%";
+st.glContainer.appendChild(renderer.domElement);
+const world=new THREE.Scene();
+world.fog=new THREE.Fog(0x28343a,10,23);
+const camera=new THREE.PerspectiveCamera(34,st.W/st.H,.1,80);
+camera.position.set(0,2.2,10.5);camera.lookAt(0,0,0);
+world.add(new THREE.AmbientLight(0xffe6c2,1.45));
+const keyLight=new THREE.DirectionalLight(0xffd89b,3.2);keyLight.position.set(-4,8,6);world.add(keyLight);
+const rimLight=new THREE.DirectionalLight(0x91b9c8,1.5);rimLight.position.set(5,4,-5);world.add(rimLight);
+const material=color=>new THREE.MeshStandardMaterial({color,roughness:.82,metalness:.04});
+const stone=material(0xcbb998), paleStone=material(0xe0d0b2), shadowStone=material(0x82715a);
+const terracotta=material(0x994b38), bronze=material(0xc18b43), seaMat=material(0x315d69);
+const sets=Array.from({length:8},()=>new THREE.Group());sets.forEach(g=>world.add(g));
+function put(g,geometry,mat,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
+ const m=new THREE.Mesh(geometry,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+}
+function column3(g,x,z,s=1){
+ put(g,new THREE.CylinderGeometry(.18*s,.23*s,2.25*s,16),paleStone,x,0,z);
+ put(g,new THREE.BoxGeometry(.62*s,.12*s,.62*s),stone,x,1.18*s,z);
+ put(g,new THREE.BoxGeometry(.58*s,.12*s,.58*s),shadowStone,x,-1.18*s,z);
+}
+function arch3(g,x,z,s=1){
+ column3(g,x-1.05*s,z,s);column3(g,x+1.05*s,z,s);
+ put(g,new THREE.TorusGeometry(1.05*s,.16*s,10,32,Math.PI),stone,x,1.05*s,z,0,0,Math.PI);
+}
+function makeSets(){
+ const g0=sets[0];
+ put(g0,new THREE.SphereGeometry(1,20,16),material(0x6d755a),-2,-1.15,-1,0,0,0,2.2,.8,1.2);
+ put(g0,new THREE.SphereGeometry(1,20,16),material(0x85765c),1,-1.3,-.7,0,0,0,2.1,.7,1.1);
+ for(let i=0;i<9;i++){const x=-3.2+(i%5)*1.55,z=-1.3-Math.floor(i/5)*1.4,h=.55+(i%3)*.28;
+ put(g0,new THREE.BoxGeometry(.72,h,.7),i%2?stone:shadowStone,x,-.25+h/2,z);
+ put(g0,new THREE.ConeGeometry(.58,.5,4),terracotta,x,h+.0,z,0,Math.PI/4,0);}
+ put(g0,new THREE.PlaneGeometry(12,5),seaMat,0,-1.3,-3.2,-Math.PI/2,0,0);
+ const g1=sets[1];
+ for(let i=-3;i<=3;i++)column3(g1,i*.85,-.3,1.0);
+ put(g1,new THREE.BoxGeometry(7.1,.25,.9),stone,0,1.28,-.3);
+ for(let i=0;i<4;i++)put(g1,new THREE.BoxGeometry(5.6-i*.6,.18,.9),shadowStone,0,-1.28-i*.18,.4+i*.02);
+ const g2=sets[2];
+ put(g2,new THREE.BoxGeometry(7,.12,5),shadowStone,0,-1.25,0);
+ for(let row=0;row<2;row++)for(let i=0;i<7;i++){
+  const x=-2.8+i*.93,y=-.55+row*.9;
+  put(g2,new THREE.CylinderGeometry(.37,.37,.14,24),terracotta,x,y,.85,Math.PI/2,0);
+  put(g2,new THREE.TorusGeometry(.29,.035,8,24),bronze,x,y,1.0,Math.PI/2,0);
+  put(g2,new THREE.BoxGeometry(.06,.55,.08),bronze,x,y,1.08);
+ }
+ const g3=sets[3];
+ put(g3,new THREE.CylinderGeometry(.8,1.05,1.45,24),paleStone,0,-1.05,0);
+ put(g3,new THREE.SphereGeometry(.72,24,20),stone,0,.2,0);
+ put(g3,new THREE.SphereGeometry(.76,24,20,0,Math.PI*2,0,Math.PI*.42),shadowStone,0,.42,-.02);
+ put(g3,new THREE.TorusGeometry(.85,.09,8,48),bronze,0,.82,0);
+ const g4=sets[4];
+ for(let i=-2;i<=2;i++)arch3(g4,i*1.35,-.3, .72);
+ put(g4,new THREE.BoxGeometry(7,.22,1.3),stone,0,1.62,-.3);
+ const g5=sets[5];
+ for(let i=0;i<5;i++){
+  const ring=put(g5,new THREE.TorusGeometry(2.5-i*.22,.18,12,72),i%2?stone:paleStone,0,-.6+i*.22,0,0,0,0,1,.55,1);
+ }
+ put(g5,new THREE.CylinderGeometry(1.25,1.25,.28,48),shadowStone,0,-.62,0);
+ const g6=sets[6];
+ put(g6,new THREE.CylinderGeometry(2.2,2.2,.16,48),stone,0,-.65,0);
+ put(g6,new THREE.CircleGeometry(2.18,48,0,Math.PI),terracotta,0,-.55,.04);
+ put(g6,new THREE.CircleGeometry(2.18,48,Math.PI,Math.PI),seaMat,0,-.55,.05);
+ const g7=sets[7];
+ for(let i=0;i<3;i++){column3(g7,-2.2+i*1.0,-.4,1.1);if(i===1)put(g7,new THREE.BoxGeometry(.3,.8,.3),shadowStone,-1.2,.7,-.4,0,0,.2)}
+ for(let i=0;i<3;i++)arch3(g7,1.2+i*1.15,-.45,.55);
+}
+makeSets();
+function render3D(t,index){
+ sets.forEach((g,i)=>g.visible=i===index);
+ const active=sets[index],local=t-index*20;
+ active.rotation.y=.12*Math.sin(local*.12)+(index===2?.12:0);
+ active.position.y=-.08+.08*Math.sin(local*.3);
+ camera.position.x=.28*Math.sin(local*.1);
+ camera.position.z=10.5-.18*Math.sin(local*.17);
+ camera.lookAt(0,0,0);
+ renderer.render(world,camera);
+}
+
 const scenes=[city,forum,legion,caesar,augustus,colosseum,divide,ending];
-st.start(t=>{const index=Math.min(7,Math.floor(t/20)),local=t-index*20,zoom=1+.018*Math.sin(local*.22);c.save();c.translate(st.W*.5,st.H*.5);c.scale(zoom,zoom);c.translate(-st.W*.5,-st.H*.5);scenes[index](local);c.restore();
+st.start(t=>{const index=Math.min(7,Math.floor(t/20)),local=t-index*20,zoom=1+.018*Math.sin(local*.22);render3D(t,index);c.save();c.translate(st.W*.5,st.H*.5);c.scale(zoom,zoom);c.translate(-st.W*.5,-st.H*.5);scenes[index](local);c.restore();
 const fade=1-smoothstep(18.7,20,t);if(fade>0&&index<7){c.fillStyle="rgba(15,18,20,"+(.12*fade)+")";c.fillRect(0,0,st.W,st.H)}
 });
 </script></body></html>
